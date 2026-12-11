@@ -1,0 +1,77 @@
+module uart_tb;
+
+    reg clk;
+    reg rst;
+    reg tx_start;
+    reg [7:0] tx_data;
+
+    wire tx;
+    wire tx_busy;
+    wire tx_done;
+    wire [7:0] rx_data;
+    wire rx_done;
+
+    uart_tx #(.CLKS_PER_BIT(16)) transmitter (
+        .clk(clk),
+        .rst(rst),
+        .tx_start(tx_start),
+        .tx_data(tx_data),
+        .tx(tx),
+        .tx_busy(tx_busy),
+        .tx_done(tx_done)
+    );
+
+    uart_rx #(.CLKS_PER_BIT(16)) receiver (
+        .clk(clk),
+        .rst(rst),
+        .rx(tx),
+        .rx_data(rx_data),
+        .rx_done(rx_done)
+    );
+
+    always #5 clk = ~clk;
+
+    task send_byte;
+        input [7:0] data;
+        begin
+            @(negedge clk);
+            tx_data = data;
+            tx_start = 1;
+
+            @(negedge clk);
+            tx_start = 0;
+
+            wait(rx_done == 1);
+
+            if (rx_data === data)
+                $display("PASS: Sent=%b Received=%b", data, rx_data);
+            else
+                $display("FAIL: Sent=%b Received=%b", data, rx_data);
+
+            @(negedge clk);
+            wait(tx_busy == 0);
+        end
+    endtask
+
+    initial begin
+        $dumpfile("dump.vcd");
+        $dumpvars(0, uart_tb);
+
+        clk = 0;
+        rst = 1;
+        tx_start = 0;
+        tx_data = 0;
+
+        repeat(5) @(negedge clk);
+        rst = 0;
+
+        send_byte(8'b01010101);
+        send_byte(8'b10101010);
+        send_byte(8'b11001100);
+
+        $display("UART PROJECT TESTING COMPLETED");
+        #100;
+        $finish;
+    end
+
+endmodule

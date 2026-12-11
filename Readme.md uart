@@ -1,0 +1,122 @@
+# Design and Analysis of UART Communication System Using Verilog HDL
+
+## Internship Project
+
+## 1. Project Overview
+
+This project implements a basic UART (Universal Asynchronous
+Receiver/Transmitter) communication system using Verilog HDL. It
+contains a UART transmitter, a UART receiver, and a testbench to verify
+serial data transmission and reception.
+
+The transmitter converts 8-bit parallel data into a serial frame. The
+receiver detects the incoming serial frame and reconstructs the original
+8-bit data.
+
+## 2. UART Frame Format
+
+The design uses an **8N1** frame format: - 1 start bit (logic 0) - 8
+data bits, transmitted least significant bit (LSB) first - No parity
+bit - 1 stop bit (logic 1)
+
+The UART line remains HIGH when idle.
+
+## 3. Tools Used
+
+-   Verilog HDL
+-   EDA Playground
+-   Icarus Verilog simulator
+-   EPWave waveform viewer (when available)
+
+## 4. Project Modules
+
+-   `uart_tx`: Converts parallel input data into serial UART output.
+-   `uart_rx`: Receives serial UART data and converts it into parallel
+    output.
+-   `uart_tb`: Testbench that connects the transmitter output to the
+    receiver input and checks the received data.
+
+## 5. Simulation Configuration
+
+  Parameter                          Value
+  ------------------------------ ---------
+  Clock period                       10 ns
+  Clock frequency in testbench     100 MHz
+  `CLKS_PER_BIT`                        16
+  Data bits                              8
+  Start bits                             1
+  Stop bits                              1
+  Frame format                         8N1
+
+**Note:** `CLKS_PER_BIT = 16` is selected to keep simulation short. It
+does not represent a 9600-baud hardware configuration. For a real
+design, calculate the divider using:
+
+`CLKS_PER_BIT = clock_frequency / baud_rate`
+
+## 6. How to Run
+
+1.  Open [EDA Playground](https://www.edaplayground.com/).
+2.  Select **Verilog** as the language.
+3.  Select **Icarus Verilog** as the simulator.
+4.  Paste the transmitter and receiver RTL into `design.sv`.
+5.  Paste the testbench into `testbench.sv`.
+6.  Enable waveform output if the option is available.
+7.  Click **Run**.
+8.  Check the simulator console for the test results.
+
+The testbench should send the test bytes `8'h55`, `8'hAA`, and `8'hCC`,
+then compare the received bytes with the transmitted bytes.
+
+## 7. Simulation Results
+
+The three test cases were reported as passing in the simulation:
+
+  Test case   Transmitted data   Expected received data
+  ----------- ------------------ ------------------------
+  1           `8'h55`            `8'h55`
+  2           `8'hAA`            `8'hAA`
+  3           `8'hCC`            `8'hCC`
+
+Attach the actual simulator console output and waveform screenshot to
+the project repository when available.
+
+## 8. Timing Analysis
+
+With a 10 ns clock period and `CLKS_PER_BIT = 16`:
+
+-   One clock cycle = 10 ns
+-   One UART bit period = 16 × 10 ns = 160 ns
+-   One 8N1 frame contains 10 bits
+-   One frame duration = 10 × 160 ns = 1.6 µs
+
+These values describe the current simulation configuration only.
+
+## 9. Current Design Scope and Limitations
+
+-   8-bit data transmission and reception
+-   LSB-first data order
+-   One start bit and one stop bit
+-   No parity generation or checking
+-   No dedicated framing-error output
+-   No oversampling or noise filtering
+-   The receiver input synchronizer is not included in this basic
+    implementation
+
+These limitations should be considered before using the design in
+hardware.
+
+## 10. Possible Future Enhancements
+
+-   Programmable baud-rate selection
+-   Parity generation and checking
+-   Framing-error detection
+-   Receiver input synchronizer and oversampling
+-   FPGA synthesis and hardware testing
+
+## 11. Conclusion
+
+The project demonstrates a basic UART transmitter and receiver using
+Verilog HDL. The design was simulated using a testbench with three data
+patterns. The reported passing test cases demonstrate the basic serial
+transmission and reception flow in simulation.
